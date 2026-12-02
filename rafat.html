@@ -8,7 +8,7 @@
   // ============ الإعدادات: عدّل هذه القيم فقط ============
   var PIXEL_ID   = "DC7VNA3C77U594QNMAP0"; // بكسل تيك توك الصحيح (واحد فقط)
   var WA_NUMBER  = "970567609751";      // رقم واتساب بالصيغة الدولية
-  var WA_MESSAGE = "مرحب كم سعر المنتج";
+  var WA_MESSAGE = "مرحباً، لقد صادفت إعلانكم على TikTok وأود معرفة المزيد";
   // ======================================================
 
   // بكسل تيك توك: تحميل واحد فقط
@@ -73,21 +73,28 @@
 <script>
   var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_MESSAGE);
   var sent = false, tracked = false;
+  var KEY = "wa_contact_ts", WINDOW_MS = 24 * 60 * 60 * 1000; // ضغطة واحدة لكل جهاز خلال 24 ساعة
+  var isTest = location.search.indexOf("test=1") !== -1;     // للاختبار: افتح الرابط مع ?test=1
+  function alreadyCounted(){
+    if (isTest) return false;
+    try { return Date.now() - (+localStorage.getItem(KEY) || 0) < WINDOW_MS; } catch (e) { return false; }
+  }
+  function markCounted(){ try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   function go(){ if (sent) return; sent = true; window.location.href = url; }
   document.querySelectorAll(".wa-link").forEach(function (a) {
     a.href = url;
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      // حدث واحد فقط لكل زيارة حتى لو ضغط الزائر أكثر من مرة أو على الزرين
-      if (!tracked) {
+      if (!tracked && !alreadyCounted()) {
         tracked = true;
+        markCounted();
         try {
           if (window.ttq) ttq.track("Contact", { content_type: "product", content_id: "landing_main", content_name: "whatsapp_click" });
         } catch (err) {}
       }
-      setTimeout(go, 350); // مهلة قصيرة كي يصل الحدث قبل مغادرة الصفحة
+      setTimeout(go, 350);
     });
   });
 </script>
 </body>
- </html>
+</html>
